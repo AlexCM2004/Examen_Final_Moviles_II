@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Swift iOS Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=SF+Pro+Display:wght@400;600;700&family=Inter:wght@400;500;600&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --swift-orange: #F05138;
+    --swift-dark: #1C1C1E;
+    --swift-mid: #2C2C2E;
+    --swift-card: #1E1E20;
+    --swift-border: rgba(255,255,255,0.08);
+    --swift-muted: #8E8E93;
+    --swift-light: #F2F2F7;
+    --swift-accent: #FF6B35;
+    --swift-blue: #0A84FF;
+    --swift-green: #30D158;
+    --text-primary: #F2F2F7;
+    --text-secondary: #AEAEB2;
+    --code-bg: #161618;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: var(--swift-dark);
+    color: var(--text-primary);
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 2rem;
+    height: 60px;
+    background: rgba(28,28,30,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--swift-border);
+  }
+
+  .nav-logo {
+    display: flex; align-items: center; gap: 10px;
+    font-family: 'Inter', sans-serif; font-weight: 600; font-size: 1rem;
+    color: var(--text-primary); text-decoration: none;
+  }
+
+  .nav-logo svg { width: 26px; height: 26px; }
+
+  .nav-right { display: flex; align-items: center; gap: 1rem; }
+
+  .lang-toggle {
+    display: flex; align-items: center; gap: 2px;
+    background: var(--swift-mid); border-radius: 8px; padding: 3px;
+    border: 1px solid var(--swift-border);
+  }
+
+  .lang-btn {
+    background: none; border: none; cursor: pointer;
+    padding: 4px 12px; border-radius: 6px;
+    font-size: 0.8rem; font-weight: 600;
+    color: var(--text-secondary); transition: all 0.2s;
+    font-family: 'Inter', sans-serif;
+  }
+
+  .lang-btn.active {
+    background: var(--swift-orange); color: white;
+  }
+
+  .nav-links { display: flex; gap: 1.5rem; }
+  .nav-links a {
+    font-size: 0.85rem; color: var(--text-secondary);
+    text-decoration: none; transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--text-primary); }
+
+  /* ── HERO ── */
+  .hero {
+    text-align: center;
+    padding: 6rem 2rem 4rem;
+    background: radial-gradient(ellipse 70% 50% at 50% 0%, rgba(240,81,56,0.15) 0%, transparent 70%);
+    position: relative; overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.02'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    pointer-events: none;
+  }
+
+  .hero-eyebrow {
+    font-size: 0.75rem; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--swift-orange); font-weight: 600; margin-bottom: 1rem;
+  }
+
+  .hero h1 {
+    font-family: 'Inter', sans-serif;
+    font-size: clamp(2.2rem, 5vw, 3.6rem);
+    font-weight: 700; line-height: 1.1;
+    margin-bottom: 1.2rem;
+    background: linear-gradient(135deg, #fff 40%, rgba(240,81,56,0.9) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero p {
+    font-size: 1.05rem; color: var(--text-secondary);
+    max-width: 520px; margin: 0 auto 2.5rem;
+  }
+
+  .hero-pills {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    justify-content: center; max-width: 600px; margin: 0 auto;
+  }
+
+  .pill {
+    background: var(--swift-mid); border: 1px solid var(--swift-border);
+    border-radius: 20px; padding: 5px 14px;
+    font-size: 0.78rem; color: var(--text-secondary);
+    cursor: pointer; transition: all 0.2s;
+    text-decoration: none; display: inline-block;
+  }
+
+  .pill:hover {
+    border-color: var(--swift-orange);
+    color: var(--swift-orange);
+  }
+
+  /* ── MAIN LAYOUT ── */
+  .container { max-width: 900px; margin: 0 auto; padding: 0 1.5rem 6rem; }
+
+  /* ── TOPIC CARDS ── */
+  .section-header {
+    display: flex; align-items: center; gap: 12px;
+    margin: 4rem 0 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--swift-border);
+  }
+
+  .section-number {
+    width: 32px; height: 32px;
+    background: var(--swift-orange);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.85rem; font-weight: 700; color: white; flex-shrink: 0;
+  }
+
+  .section-header h2 {
+    font-size: 1.35rem; font-weight: 600;
+  }
+
+  .topic-card {
+    background: var(--swift-card);
+    border: 1px solid var(--swift-border);
+    border-radius: 14px;
+    margin-bottom: 1.5rem;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+
+  .topic-card:hover { border-color: rgba(240,81,56,0.35); }
+
+  .topic-header {
+    padding: 1.2rem 1.5rem;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 1rem;
+    user-select: none;
+  }
+
+  .topic-header-left {
+    display: flex; align-items: center; gap: 12px;
+  }
+
+  .topic-icon {
+    width: 38px; height: 38px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--swift-orange), #FF8C00);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem; flex-shrink: 0;
+  }
+
+  .topic-title-group { }
+  .topic-num { font-size: 0.68rem; color: var(--swift-muted); font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; }
+  .topic-title { font-size: 1rem; font-weight: 600; color: var(--text-primary); margin-top: 1px; }
+
+  .chevron {
+    color: var(--swift-muted); transition: transform 0.3s; flex-shrink: 0;
+    font-size: 1rem;
+  }
+  .topic-card.open .chevron { transform: rotate(180deg); }
+
+  .topic-body {
+    display: none;
+    padding: 0 1.5rem 1.5rem;
+    border-top: 1px solid var(--swift-border);
+  }
+
+  .topic-card.open .topic-body { display: block; }
+
+  .topic-section-label {
+    font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.1em;
+    color: var(--swift-orange); font-weight: 700;
+    margin: 1.2rem 0 0.5rem;
+  }
+
+  .topic-body p {
+    font-size: 0.92rem; color: var(--text-secondary); line-height: 1.7;
+  }
+
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--swift-border);
+    border-radius: 10px;
+    padding: 1rem 1.2rem;
+    overflow-x: auto;
+    margin-top: 0.5rem;
+  }
+
+  code {
+    font-family: 'Fira Code', 'SF Mono', monospace;
+    font-size: 0.82rem;
+    color: #E8E8E8;
+    line-height: 1.6;
+  }
+
+  .kw { color: #FF6B9D; }
+  .type { color: #67C8FF; }
+  .str { color: #69D273; }
+  .num { color: #D6B97B; }
+  .cm { color: #6C7986; font-style: italic; }
+  .fn { color: #D6B97B; }
+
+  .use-case {
+    background: rgba(48,209,88,0.08);
+    border-left: 3px solid var(--swift-green);
+    border-radius: 0 8px 8px 0;
+    padding: 0.75rem 1rem;
+    font-size: 0.88rem; color: var(--text-secondary);
+    margin-top: 0.5rem;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center;
+    padding: 2rem;
+    border-top: 1px solid var(--swift-border);
+    color: var(--swift-muted);
+    font-size: 0.8rem;
+  }
+
+  footer a { color: var(--swift-orange); text-decoration: none; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 640px) {
+    nav { padding: 0 1rem; }
+    .nav-links { display: none; }
+    .hero { padding: 4rem 1.5rem 3rem; }
+    .container { padding: 0 1rem 4rem; }
+    .topic-header { padding: 1rem; }
+    .topic-body { padding: 0 1rem 1rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="#">
+    <svg viewBox="0 0 50 50" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect width="50" height="50" rx="12" fill="#F05138"/>
+      <path d="M36.5 14C32 8.5 23.5 8 18 13c4 .5 8 3 10.5 6.5-3-2-7.5-3-11-1.5C22 22 27 25.5 27 30c0 3-2 5.5-5 6.5 5.5 1 11-2.5 13-7.5 1.5 5-2 10.5-7 12.5 7 .5 14-5.5 14-12.5 0-5-2.5-10-5.5-15z" fill="white"/>
+    </svg>
+    Swift iOS Guide
+  </a>
+  <div class="nav-right">
+    <nav class="nav-links">
+      <a href="#topics" data-es="Temas" data-en="Topics">Temas</a>
+      <a href="#resources" data-es="Recursos" data-en="Resources">Recursos</a>
+    </nav>
+    <div class="lang-toggle">
+      <button class="lang-btn active" onclick="setLang('es')">ES</button>
+      <button class="lang-btn" onclick="setLang('en')">EN</button>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-eyebrow" data-es="Guía de Estudio · iOS Development" data-en="Study Guide · iOS Development">Guía de Estudio · iOS Development</div>
+  <h1 data-es="Desarrollando Apps<br>con Swift" data-en="Building Apps<br>with Swift">Desarrollando Apps<br>con Swift</h1>
+  <p data-es="10 conceptos clave del desarrollo iOS explicados en mis propias palabras, con ejemplos de código y casos de uso reales del curso." data-en="10 key iOS development concepts explained in my own words, with code snippets and real use cases from the course.">
+    10 conceptos clave del desarrollo iOS explicados en mis propias palabras, con ejemplos de código y casos de uso reales del curso.
+  </p>
+  <div class="hero-pills" id="topics">
+    <a class="pill" href="#t1">Swift Basics</a>
+    <a class="pill" href="#t2">Data Structures</a>
+    <a class="pill" href="#t3">OOP</a>
+    <a class="pill" href="#t4">SwiftUI</a>
+    <a class="pill" href="#t5">MVVM</a>
+    <a class="pill" href="#t6">Navigation</a>
+    <a class="pill" href="#t7">Lists & Tables</a>
+    <a class="pill" href="#t8">WebView & HTTP</a>
+    <a class="pill" href="#t9">CoreLocation</a>
+    <a class="pill" href="#t10">SPM & CocoaPods</a>
+  </div>
+</section>
+
+<!-- TOPICS -->
+<main class="container">
+  <div class="section-header">
+    <div class="section-number">1</div>
+    <h2 data-es="Conceptos del Curso" data-en="Course Concepts">Conceptos del Curso</h2>
+  </div>
+
+  <!-- T1: Swift Basics -->
+  <div class="topic-card" id="t1">
+    <div class="topic-header" onclick="toggle(this)">
+      <div class="topic-header-left">
+        <div class="topic-icon">🐦</div>
+        <div class="topic-title-group">
+          <div class="topic-num">01</div>
+          <div class="topic-title">Swift Basics</div>
+        </div>
+      </div>
+      <span class="chevron">▾</span>
+    </div>
+    <div class="topic-body">
+      <div class="topic-section-label" data-es="¿Qué es?" data-en="What is it?">¿Qué es?</div>
+      <p data-es="Swift es el lenguaje de programación de Apple para crear apps en iOS, macOS y más. Es moderno, seguro y expresivo — diseñado para reemplazar a Objective-C. Permite declarar variables con <code>var</code> (mutable) y <code>let</code> (inmutable), manejar opcionales (<code>Optional</code>) para evitar errores de nil, y escribir código limpio con closures y funciones de orden superior." 
+         data-en="Swift is Apple's programming language for building iOS, macOS, and more. It's modern, safe, and expressive — designed to replace Objective-C. You declare variables with <code>var</code> (mutable) and <code>let</code> (immutable), handle optionals to avoid nil crashes, and write clean code with closures and higher-order functions.">
+        Swift es el lenguaje de programación de Apple para crear apps en iOS, macOS y más. Es moderno, seguro y expresivo — diseñado para reemplazar a Objective-C. Permite declarar variables con <code>var</code> (mutable) y <code>let</code> (inmutable), manejar opcionales (<code>Optional</code>) para evitar errores de nil, y escribir código limpio con closures y funciones de orden superior.
+      </p>
+      <div class="topic-section-label" data-es="Fragmento de código" data-en="Code snippet">Fragmento de código</div>
+      <pre><code><span class="cm">// Variables e inmutabilidad</span>
+<span class="kw">let</span> appName: <span class="type">String</span> = <span class="str">"MyApp"</span>
+<span class="kw">var</span> score: <span class="type">Int</span> = <span class="num">0</span>
+
+<span class="cm">// Opcional y unwrapping seguro</span>
+<span class="kw">var</span> username: <span class="type">String</span>? = <span class="kw">nil</span>
+<span class="kw">if let</span> name = username {
+    <span class="fn">print</span>(<span class="str">"Hola, \(name)"</span>)
+} <span class="kw">else</span> {
+    <span class="fn">print</span>(<span class="str">"No hay usuario"</span>)
+}
+
+<span class="cm">// Closure</span>
+<span class="kw">let</span> greet: (<span class="type">String</span>) -> <span class="type">String</span> = { name <span class="kw">in</span>
+    <span class="str">"¡Hola, \(name)!"</span>
+}</code></pre>
+      <div class="topic-section-label" data-es="Uso real en el curso" data-en="Real use case">Uso real en el curso</div>
+      <div class="use-case">
+        <span data-es="Usé Swift Basics para definir el modelo de datos de una app de notas: propiedades con <code>let</code> para el ID único y <code>var</code> para el contenido editable por el usuario." data-en="I used Swift Basics to define the data model of a notes app: <code>let</code> properties for the unique ID and <code>var</code> for user-editable content.">Usé Swift Basics para definir el modelo de datos de una app de notas: propiedades con <code>let</code> para el ID único y <code>var</code> para el contenido editable por el usuario.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- T2: Data Structures -->
+  <div class="topic-card" id="t2">
+    <div class="topic-header" onclick="toggle(this)">
+      <div class="topic-header-left">
+        <div class="topic-icon">🗂️</div>
+        <div class="topic-title-group">
+          <div class="topic-num">02</div>
+          <div class="topic-title">Data Structures</div>
+        </div>
+      </div>
+      <span class="chevron">▾</span>
+    </div>
+    <div class="topic-body">
+      <div class="topic-section-label" data-es="¿Qué es?" data-en="What is it?">¿Qué es?</div>
+      <p data-es="Las estructuras de datos en Swift (Array, Dictionary, Set) son colecciones genéricas para organizar información. Un Array guarda elementos en orden, un Dictionary relaciona llaves con valores, y un Set almacena elementos únicos sin orden. Son value types, lo que significa que al asignarlos se hace una copia, evitando efectos secundarios inesperados." 
+         data-en="Swift's data structures (Array, Dictionary, Set) are generic collections for organizing data. An Array stores ordered elements, a Dictionary maps keys to values, and a Set holds unique unordered elements. They are value types, meaning assignment creates a copy, avoiding unexpected side effects.">
+        Las estructuras de datos en Swift (Array, Dictionary, Set) son colecciones genéricas para organizar información. Un Array guarda elementos en orden, un Dictionary relaciona llaves con valores, y un Set almacena elementos únicos sin orden. Son value types, lo que significa que al asignarlos se hace una copia, evitando efectos secundarios inesperados.
+      </p>
+      <div class="topic-section-label" data-es="Fragmento de código" data-en="Code snippet">Fragmento de código</div>
+      <pre><code><span class="kw">var</span> fruits: [<span class="type">String</span>] = [<span class="str">"Apple"</span>, <span class="str">"Mango"</span>, <span class="str">"Kiwi"</span>]
+fruits.<span class="fn">append</span>(<span class="str">"Banana"</span>)
+
+<span class="kw">var</span> scores: [<span class="type">String</span>: <span class="type">Int</span>] = [<span class="str">"Ana"</span>: <span class="num">95</span>, <span class="str">"Luis"</span>: <span class="num">88</span>]
+<span class="fn">print</span>(scores[<span class="str">"Ana"</span>] ?? <span class="num">0</span>)
+
+<span class="kw">var</span> tags: <span class="type">Set</span>&lt;<span class="type">String</span>&gt; = [<span class="str">"swift"</span>, <span class="str">"ios"</span>, <span class="str">"swift"</span>]
+<span class="cm">// tags.count == 2 (sin duplicados)</span></code></pre>
+      <div class="topic-section-label" data-es="Uso real en el curso" data-en="Real use case">Uso real en el curso</div>
+      <div class="use-case">
+        <span data-es="En el proyecto del curso usé un Array para guardar la lista de tareas y un Dictionary para mapear el ID de cada tarea a su estado de completado." data-en="In the course project I used an Array to store the task list and a Dictionary to map each task ID to its completion status.">En el proyecto del curso usé un Array para guardar la lista de tareas y un Dictionary para mapear el ID de cada tarea a su estado de completado.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- T3: OOP -->
+  <div class="topic-card" id="t3">
+    <div class="topic-header" onclick="toggle(this)">
+      <div class="topic-header-left">
+        <div class="topic-icon">🧩</div>
+        <div class="topic-title-group">
+          <div class="topic-num">03</div>
+          <div class="topic-title">OOP — Classes, Structs, Enums & Protocols</div>
+        </div>
+      </div>
+      <span class="chevron">▾</span>
+    </div>
+    <div class="topic-body">
+      <div class="topic-section-label" data-es="¿Qué es?" data-en="What is it?">¿Qué es?</div>
+      <p data-es="Swift combina programación orientada a objetos con programación orientada a protocolos. Las <strong>clases</strong> son reference types (ideales para modelos compartidos), las <strong>structs</strong> son value types (preferidas en SwiftUI para datos), los <strong>enums</strong> modelan estados discretos con associated values, y los <strong>protocolos</strong> definen contratos de comportamiento sin implementación." 
+         data-en="Swift combines object-oriented and protocol-oriented programming. <strong>Classes</strong> are reference types (great for shared models), <strong>structs</strong> are value types (preferred in SwiftUI for data), <strong>enums</strong> model discrete states with associated values, and <strong>protocols</strong> define behavioral contracts without implementation.">
+        Swift combina programación orientada a objetos con programación orientada a protocolos. Las <strong>clases</strong> son reference types (ideales para modelos compartidos), las <strong>structs</strong> son value types (preferidas en SwiftUI para datos), los <strong>enums</strong> modelan estados discretos con associated values, y los <strong>protocolos</strong> definen contratos de comportamiento sin implementación.
+      </p>
+      <div class="topic-section-label" data-es="Fragmento de código" data-en="Code snippet">Fragmento de código</div>
+      <pre><code><span class="kw">protocol</span> <span class="type">Describable</span> {
+    <span class="kw">var</span> description: <span class="type">String</span> { <span class="kw">get</span> }
+}
+
+<span class="kw">struct</span> <span class="type">Task</span>: <span class="type">Identifiable</span>, <span class="type">Describable</span> {
+    <span class="kw">let</span> id = <span class="type">UUID</span>()
+    <span class="kw">var</span> title: <span class="type">String</span>
+    <span class="kw">var</span> status: <span class="type">TaskStatus</span>
+    <span class="kw">var</span> description: <span class="type">String</span> { title }
+}
+
+<span class="kw">enum</span> <span class="type">TaskStatus</span> {
+    <span class="kw">case</span> pending, inProgress, done
+}</code></pre>
+      <div class="topic-section-label" data-es="Uso real en el curso" data-en="Real use case">Uso real en el curso</div>
+      <div class="use-case">
+        <span data-es="Modelé cada elemento de un menú de restaurante con una struct que conforme a Identifiable y Codable para poder listarlo en SwiftUI y decodificarlo desde JSON." data-en="I modeled each restaurant menu item with a struct conforming to Identifiable and Codable, enabling SwiftUI listing and JSON decoding.">Modelé cada elemento de un menú de restaurante con una struct que conforme a Identifiable y Codable para poder listarlo en SwiftUI y decodificarlo desde JSON.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- T4: SwiftUI -->
+  <div class="topic-card" id="t4">
+    <div class="topic-header" onclick="toggle(this)">
+      <div class="topic-header-left">
+        <div class="topic-icon">🎨</div>
+        <div class="topic-title-group">
+          <div class="topic-num">04</div>
+          <div class="topic-title">SwiftUI — Views, Layouts & Modifiers</div>
+        </div>
+      </div>
+      <span class="chevron">▾</span>
+    </div>
+    <div class="topic-body">
+      <div class="topic-section-label" data-es="¿Qué es?" data-en="What is it?">¿Qué es?</div>
+      <p data-es="SwiftUI es el framework declarativo de Apple para construir interfaces. En lugar de describir cómo se dibuja la UI paso a paso, describes qué quieres mostrar y SwiftUI actualiza la pantalla automáticamente cuando cambia el estado. Los views son composables, y se estilizan con modificadores encadenables como .padding(), .foregroundColor() o .cornerRadius()." 
+         data-en="SwiftUI is Apple's declarative UI framework. Instead of describing how to draw the UI step by step, you describe what you want to display and SwiftUI updates the screen automatically when state changes. Views are composable and styled with chainable modifiers like .padding(), .foregroundColor(), or .cornerRadius().">
+        SwiftUI es el framework declarativo de Apple para construir interfaces. En lugar de describir cómo se dibuja la UI paso a paso, describes qué quieres mostrar y SwiftUI actualiza la pantalla automáticamente cuando cambia el estado. Los views son composables, y se estilizan con modificadores encadenables como .padding(), .foregroundColor() o .cornerRadius().
+      </p>
+      <div class="topic-section-label" data-es="Fragmento de código" data-en="Code snippet">Fragmento de código</div>
+      <pre><code><span class="kw">struct</span> <span class="type">ProfileCard</span>: <span class="type">View</span> {
+    <span class="kw">var</span> name: <span class="type">String</span>
+    <span class="kw">var</span> bio: <span class="type">String</span>
+
+    <span class="kw">var</span> body: <span class="kw">some</span> <span class="type">View</span> {
+        <span class="type">VStack</span>(alignment: .leading, spacing: <span class="num">8</span>) {
+            <span class="type">Text</span>(name)
+                .<span class="fn">font</span>(.title2)
+                .<span class="fn">fontWeight</span>(.bold)
+            <span class="type">Text</span>(bio)
+                .<span class="fn">foregroundColor</span>(.secondary)
+                .<span class="fn">font</span>(.subheadline)
+        }
+        .<span class="fn">padding</span>()
+        .<span class="fn">background</span>(<span class="type">Color</span>(.systemBackground))
+        .<span class="fn">cornerRadius</span>(<span class="num">12</span>)
+    }
+}</code></pre>
+      <div class="topic-section-label" data-es="Uso real en el curso" data-en="Real use case">Uso real en el curso</div>
+      <div class="use-case">
+        <span data-es="Construí una pantalla de perfil de usuario usando VStack y HStack con modifiers para lograr un card redondeado con sombra y colores del sistema." data-en="I built a user profile screen using VStack and HStack with modifiers to achieve a rounded card with shadow and system colors.">Construí una pantalla de perfil de usuario usando VStack y HStack con modifiers para lograr un card redondeado con sombra y colores del sistema.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- T5: MVVM -->
+  <div class="topic-card" id="t5">
+    <div class="topic-header" onclick="toggle(this)">
+      <div class="topic-header-left">
+        <div class="topic-icon">🏗️</div>
+        <div class="topic-title-group">
+          <div class="topic-num">05</div>
+          <div class="topic-title">MVVM + @Observable</div>
+        </div>
+      </div>
+      <span class="chevron">▾</span>
+    </div>
+    <div class="topic-body">
+      <div class="topic-section-label" data-es="¿Qué es?" data-en="What is it?">¿Qué es?</div>
+      <p data-es="MVVM (Model-View-ViewModel) es un patrón de arquitectura que separa la lógica de negocio de la interfaz. El ViewModel expone datos y acciones al View. Con la macro @Observable (Swift 5.9+), cualquier clase se convierte en observable sin necesidad de @Published, y SwiftUI re-renderiza solo las vistas que realmente leen una propiedad modificada." 
+         data-en="MVVM (Model-View-ViewModel) is an architecture pattern that separates business logic from the interface. The ViewModel exposes data and actions to the View. With the @Observable macro (Swift 5.9+), any class becomes observable without needing @Published, and SwiftUI re-renders only views that actually read a modified property.">
+        MVVM (Model-View-ViewModel) es un patrón de arquitectura que separa la lógica de negocio de la interfaz. El ViewModel expone datos y acciones al View. Con la macro @Observable (Swift 5.9+), cualquier clase se convierte en observable sin necesidad de @Published, y SwiftUI re-renderiza solo las vistas que realmente leen una propiedad modificada.
+      </p>
+      <div class="topic-section-label" data-es="Fragmento de código" data-en="Code snippet">Fragmento de código</div>
+      <pre><code><span class="kw">import</span> Observation
+
+<span class="kw">@Observable</span>
+<span class="kw">class</span> <span class="type">TaskViewModel</span> {
+    <span class="kw">var</span> tasks: [<span class="type">Task</span>] = []
+    <span class="kw">var</span> isLoading = <span class="kw">false</span>
+
+    <span class="kw">func</span> <span class="fn">addTask</span>(title: <span class="type">String</span>) {
+        tasks.<span class="fn">append</span>(<span class="type">Task</span>(title: title, status: .pending))
+    }
+}
+
+<span class="cm">// En el View:</span>
+<span class="kw">@State private var</span> vm = <span class="type">TaskViewModel</span>()</code></pre>
+      <div class="topic-section-label" data-es="Uso real en el curso" data-en="Real use case">Uso real en el curso</div>
+      <div class="use-case">
+        <span data-es="Usé @Observable para el ViewModel de una app de lista de compras: la vista se actualiza sola al agregar o eliminar items sin necesitar callbacks manuales." data-en="I used @Observable for the ViewModel of a shopping list app: the view updates itself when items are added or removed without manual callbacks.">Usé @Observable para el ViewModel de una app de lista de compras: la vista se actualiza sola al agregar o eliminar items sin necesitar callbacks manuales.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- T6: Navigation -->
+  <div class="topic-card" id="t6">
+    <div class="topic-header" onclick="toggle(this)">
+      <div class="topic-header-left">
+        <div class="topic-icon">🧭</div>
+        <div class="topic-title-group">
+          <div class="topic-num">06</div>
+          <div class="topic-title">Navigation — NavigationStack & TabView</div>
+        </div>
+      </div>
+      <span class="chevron">▾</span>
+    </div>
+    <div class="topic-body">
+      <div class="topic-section-label" data-es="¿Qué es?" data-en="What is it?">¿Qué es?</div>
+      <p data-es="NavigationStack maneja la pila de pantallas y permite navegación push/pop programática o por links. TabView divide la app en secciones principales accesibles desde la barra inferior, el patrón de navegación más común en iOS. Juntos forman la estructura base de casi cualquier app." 
+         data-en="NavigationStack manages the screen stack and enables programmatic or link-based push/pop navigation. TabView divides the app into main sections accessible from the bottom bar — the most common iOS navigation pattern. Together they form the foundation of almost any app.">
+        NavigationStack maneja la pila de pantallas y permite navegación push/pop programática o por links. TabView divide la app en secciones principales accesibles desde la barra inferior, el patrón de navegación más común en iOS. Juntos forman la estructura base de casi cualquier app.
+      </p>
+      <div class="topic-section-label" data-es="Fragmento de código" data-en="Code snippet">Fragmento de código</div>
+      <pre><code><span class="type">TabView</span> {
+    <span class="type">NavigationStack</span> {
+        <span class="type">HomeView</span>()
+            .<span class="fn">navigationTitle</span>(<span class="str">"Inicio"</span>)
+            .<span class="fn">toolbar</span> {
+                <span class="type">ToolbarItem</span>(placement: .topBarTrailing) {
+                    <span class="type">Button</span>(<span class="str">"+"</span>) { <span class="cm">/* acción */</span> }
+                }
+            }
+    }
+    .<span class="fn">tabItem</span> { <span class="type">Label</span>(<span class="str">"Inicio"</span>, systemImage: <span class="str">"house"</span>) }
+
+    <span class="type">SettingsView</span>()
+    .<span class="fn">tabItem</span> { <span class="type">Label</span>(<span class="str">"Ajustes"</span>, systemImage: <span class="str">"gear"</span>) }
+}</code></pre>
+      <div class="topic-section-label" data-es="Uso real en el curso" data-en="Real use case">Uso real en el curso</div>
+      <div class="use-case">
+        <span data-es="Estructuré una app de recetas con un TabView de 3 pestañas (Explorar, Favoritos, Perfil) y un NavigationStack dentro de Explorar para ir al detalle de cada receta." data-en="I structured a recipe app with a 3-tab TabView (Explore, Favorites, Profile) and a NavigationStack inside Explore to push to each recipe detail.">Estructuré una app de recetas con un TabView de 3 pestañas (Explorar, Favoritos, Perfil) y un NavigationStack dentro de Explorar para ir al detalle de cada receta.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- T7: Lists & Tables -->
+  <div class="topic-card" id="t7">
+    <div class="topic-header" onclick="toggle(this)">
+      <div class="topic-header-left">
+        <div class="topic-icon">📋</div>
+        <div class="topic-title-group">
+          <div class="topic-num">07</div>
+          <div class="topic-title">Lists & Tables</div>
+        </div>
+      </div>
+      <span class="chevron">▾</span>
+    </div>
+    <div class="topic-body">
+      <div class="topic-section-label" data-es="¿Qué es?" data-en="What is it?">¿Qué es?</div>
+      <p data-es="List en SwiftUI renderiza colecciones de forma eficiente (como UITableView pero declarativo). Soporta swipe actions, secciones, celdas personalizadas y eliminación nativa. Para datos tabulares en iPad se usa Table con columnas definidas. Ambos requieren que los modelos sean Identifiable para rastrear cambios con mínimo re-render." 
+         data-en="List in SwiftUI efficiently renders collections (like UITableView but declarative). It supports swipe actions, sections, custom cells, and native deletion. For tabular data on iPad, Table is used with defined columns. Both require models to be Identifiable to track changes with minimal re-rendering.">
+        List en SwiftUI renderiza colecciones de forma eficiente (como UITableView pero declarativo). Soporta swipe actions, secciones, celdas personalizadas y eliminación nativa. Para datos tabulares en iPad se usa Table con columnas definidas. Ambos requieren que los modelos sean Identifiable para rastrear cambios con mínimo re-render.
+      </p>
+      <div class="topic-section-label" data-es="Fragmento de código" data-en="Code snippet">Fragmento de código</div>
+      <pre><code><span class="type">List</span> {
+    <span class="type">Section</span>(<span class="str">"Pendientes"</span>) {
+        <span class="type">ForEach</span>(vm.tasks) { task <span class="kw">in</span>
+            <span class="type">TaskRow</span>(task: task)
+                .<span class="fn">swipeActions</span>(edge: .trailing) {
+                    <span class="type">Button</span>(role: .destructive) {
+                        vm.<span class="fn">delete</span>(task)
+                    } label: {
+                        <span class="type">Label</span>(<span class="str">"Eliminar"</span>, systemImage: <span class="str">"trash"</span>)
+                    }
+                }
+        }
+    }
+}
+.<span class="fn">listStyle</span>(.<span class="fn">insetGrouped</span>())</code></pre>
+      <div class="topic-section-label" data-es="Uso real en el curso" data-en="Real use case">Uso real en el curso</div>
+      <div class="use-case">
+        <span data-es="Construí la pantalla principal de una app de contactos usando List con secciones por letra inicial y swipe-to-delete integrado." data-en="I built the main screen of a contacts app using List with sections by first letter and built-in swipe-to-delete.">Construí la pantalla principal de una app de contactos usando List con secciones por letra inicial y swipe-to-delete integrado.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- T8: WebView & HTTP -->
+  <div class="topic-card" id="t8">
+    <div class="topic-header" onclick="toggle(this)">
+      <div class="topic-header-left">
+        <div class="topic-icon">🌐</div>
+        <div class="topic-title-group">
+          <div class="topic-num">08</div>
+          <div class="topic-title">WebView & HTTP (REST / JSON)</div>
+        </div>
+      </div>
+      <span class="chevron">▾</span>
+    </div>
+    <div class="topic-body">
+      <div class="topic-section-label" data-es="¿Qué es?" data-en="What is it?">¿Qué es?</div>
+      <p data-es="URLSession es la API de Swift para hacer peticiones HTTP y consumir APIs REST. Con async/await el código de red es lineal y legible. El protocolo Codable permite decodificar JSON directamente a structs de Swift con una sola línea. WKWebView (o el wrapper WebView de SwiftUI) sirve para mostrar contenido web dentro de la app." 
+         data-en="URLSession is Swift's API for making HTTP requests and consuming REST APIs. With async/await, networking code becomes linear and readable. The Codable protocol lets you decode JSON directly into Swift structs in a single line. WKWebView (or SwiftUI's WebView wrapper) is used to display web content inside the app.">
+        URLSession es la API de Swift para hacer peticiones HTTP y consumir APIs REST. Con async/await el código de red es lineal y legible. El protocolo Codable permite decodificar JSON directamente a structs de Swift con una sola línea. WKWebView (o el wrapper WebView de SwiftUI) sirve para mostrar contenido web dentro de la app.
+      </p>
+      <div class="topic-section-label" data-es="Fragmento de código" data-en="Code snippet">Fragmento de código</div>
+      <pre><code><span class="kw">struct</span> <span class="type">Post</span>: <span class="type">Codable</span>, <span class="type">Identifiable</span> {
+    <span class="kw">let</span> id: <span class="type">Int</span>
+    <span class="kw">let</span> title: <span class="type">String</span>
+    <span class="kw">let</span> body: <span class="type">String</span>
+}
+
+<span class="kw">func</span> <span class="fn">fetchPosts</span>() <span class="kw">async throws</span> -> [<span class="type">Post</span>] {
+    <span class="kw">let</span> url = <span class="type">URL</span>(string: <span class="str">"https://jsonplaceholder.typicode.com/posts"</span>)!
+    <span class="kw">let</span> (data, _) = <span class="kw">try await</span> <span class="type">URLSession</span>.shared.<span class="fn">data</span>(from: url)
+    <span class="kw">return try</span> <span class="type">JSONDecoder</span>().<span class="fn">decode</span>([<span class="type">Post</span>].<span class="kw">self</span>, from: data)
+}</code></pre>
+      <div class="topic-section-label" data-es="Uso real en el curso" data-en="Real use case">Uso real en el curso</div>
+      <div class="use-case">
+        <span data-es="Consumí la API pública de Open Library para mostrar búsquedas de libros en tiempo real, decodificando el JSON con Codable a structs propias." data-en="I consumed the Open Library public API to display real-time book searches, decoding JSON with Codable into custom structs.">Consumí la API pública de Open Library para mostrar búsquedas de libros en tiempo real, decodificando el JSON con Codable a structs propias.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- T9: CoreLocation -->
+  <div class="topic-card" id="t9">
+    <div class="topic-header" onclick="toggle(this)">
+      <div class="topic-header-left">
+        <div class="topic-icon">📍</div>
+        <div class="topic-title-group">
+          <div class="topic-num">09</div>
+          <div class="topic-title">CoreLocation</div>
+        </div>
+      </div>
+      <span class="chevron">▾</span>
+    </div>
+    <div class="topic-body">
+      <div class="topic-section-label" data-es="¿Qué es?" data-en="What is it?">¿Qué es?</div>
+      <p data-es="CoreLocation es el framework de Apple para acceder al GPS del dispositivo, determinar la posición del usuario (latitud/longitud), calcular distancias y monitorear regiones geográficas. Requiere permiso explícito del usuario (declarado en Info.plist) y el flujo moderno usa async/await con CLLocationUpdate en iOS 17+." 
+         data-en="CoreLocation is Apple's framework for accessing device GPS, determining user position (latitude/longitude), calculating distances, and monitoring geographic regions. It requires explicit user permission (declared in Info.plist) and the modern flow uses async/await with CLLocationUpdate in iOS 17+.">
+        CoreLocation es el framework de Apple para acceder al GPS del dispositivo, determinar la posición del usuario (latitud/longitud), calcular distancias y monitorear regiones geográficas. Requiere permiso explícito del usuario (declarado en Info.plist) y el flujo moderno usa async/await con CLLocationUpdate en iOS 17+.
+      </p>
+      <div class="topic-section-label" data-es="Fragmento de código" data-en="Code snippet">Fragmento de código</div>
+      <pre><code><span class="kw">import</span> CoreLocation
+
+<span class="kw">@Observable</span>
+<span class="kw">class</span> <span class="type">LocationManager</span>: <span class="type">NSObject</span>, <span class="type">CLLocationManagerDelegate</span> {
+    <span class="kw">private let</span> manager = <span class="type">CLLocationManager</span>()
+    <span class="kw">var</span> userLocation: <span class="type">CLLocationCoordinate2D</span>?
+
+    <span class="kw">override init</span>() {
+        <span class="kw">super</span>.<span class="fn">init</span>()
+        manager.delegate = <span class="kw">self</span>
+        manager.<span class="fn">requestWhenInUseAuthorization</span>()
+        manager.<span class="fn">startUpdatingLocation</span>()
+    }
+
+    <span class="kw">func</span> <span class="fn">locationManager</span>(_ manager: <span class="type">CLLocationManager</span>,
+                         didUpdateLocations locations: [<span class="type">CLLocation</span>]) {
+        userLocation = locations.last?.coordinate
+    }
+}</code></pre>
+      <div class="topic-section-label" data-es="Uso real en el curso" data-en="Real use case">Uso real en el curso</div>
+      <div class="use-case">
+        <span data-es="Integré CoreLocation en un app de búsqueda de cafeterías para mostrar las más cercanas al usuario ordenadas por distancia usando CLLocation.distance(from:)." data-en="I integrated CoreLocation into a coffee shop finder app to show the nearest ones sorted by distance using CLLocation.distance(from:).">Integré CoreLocation en un app de búsqueda de cafeterías para mostrar las más cercanas al usuario ordenadas por distancia usando CLLocation.distance(from:).</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- T10: SPM & CocoaPods -->
+  <div class="topic-card" id="t10">
+    <div class="topic-header" onclick="toggle(this)">
+      <div class="topic-header-left">
+        <div class="topic-icon">📦</div>
+        <div class="topic-title-group">
+          <div class="topic-num">10</div>
+          <div class="topic-title">SPM & CocoaPods</div>
+        </div>
+      </div>
+      <span class="chevron">▾</span>
+    </div>
+    <div class="topic-body">
+      <div class="topic-section-label" data-es="¿Qué es?" data-en="What is it?">¿Qué es?</div>
+      <p data-es="Los gestores de dependencias permiten agregar librerías externas al proyecto. Swift Package Manager (SPM) está integrado directamente en Xcode — solo pegas una URL y listo. CocoaPods es el sistema más antiguo y extendido, basado en un Podfile y el comando pod install. Hoy SPM es el estándar moderno, pero muchas librerías históricas solo existen en CocoaPods." 
+         data-en="Dependency managers let you add external libraries to your project. Swift Package Manager (SPM) is built directly into Xcode — just paste a URL and you're done. CocoaPods is the older, widely-used system based on a Podfile and the pod install command. Today SPM is the modern standard, but many legacy libraries only exist on CocoaPods.">
+        Los gestores de dependencias permiten agregar librerías externas al proyecto. Swift Package Manager (SPM) está integrado directamente en Xcode — solo pegas una URL y listo. CocoaPods es el sistema más antiguo y extendido, basado en un Podfile y el comando pod install. Hoy SPM es el estándar moderno, pero muchas librerías históricas solo existen en CocoaPods.
+      </p>
+      <div class="topic-section-label" data-es="Fragmento de código" data-en="Code snippet">Fragmento de código</div>
+      <pre><code><span class="cm"># Podfile (CocoaPods)</span>
+platform :ios, <span class="str">'16.0'</span>
+use_frameworks!
+
+target <span class="str">'MyApp'</span> <span class="kw">do</span>
+  pod <span class="str">'Alamofire'</span>, <span class="str">'~> 5.9'</span>
+<span class="kw">end</span>
+
+<span class="cm">// Package.swift (SPM) — dependencia en Xcode:</span>
+<span class="cm">// File → Add Package Dependencies →</span>
+<span class="cm">// https://github.com/Alamofire/Alamofire</span></code></pre>
+      <div class="topic-section-label" data-es="Uso real en el curso" data-en="Real use case">Uso real en el curso</div>
+      <div class="use-case">
+        <span data-es="Agregué la librería Lottie via SPM para integrar animaciones JSON en la pantalla de onboarding de mi app sin escribir código de animación desde cero." data-en="I added the Lottie library via SPM to integrate JSON animations on my app's onboarding screen without writing animation code from scratch.">Agregué la librería Lottie via SPM para integrar animaciones JSON en la pantalla de onboarding de mi app sin escribir código de animación desde cero.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- AUDIO -->
+  <div class="section-header">
+    <div class="section-number" style="background: var(--swift-green);">🎙</div>
+    <h2 data-es="Audio Overview" data-en="Audio Overview">Audio Overview</h2>
+  </div>
+
+  <div class="topic-card" style="margin-bottom: 2rem; padding: 1.5rem;">
+    <p style="font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 1.2rem;" data-es="Resumen en formato podcast generado con NotebookLM a partir del contenido de esta guía." data-en="Podcast-style summary generated with NotebookLM from this guide's content.">Resumen en formato podcast generado con NotebookLM a partir del contenido de esta guía.</p>
+
+    <div style="background: var(--code-bg); border: 1px solid var(--swift-border); border-radius: 12px; padding: 1.2rem;">
+      <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 1rem;">
+        <div style="width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, var(--swift-orange), #FF8C00); display: flex; align-items: center; justify-content: center; font-size: 1rem; flex-shrink: 0;">🎧</div>
+        <div>
+          <div style="font-weight: 600; font-size: 0.92rem;">Swift iOS Guide — Audio Overview</div>
+          <div style="font-size: 0.75rem; color: var(--text-secondary);">NotebookLM · Examen Final</div>
+        </div>
+      </div>
+      <audio id="audioPlayer" src="Examen_Final.m4a" style="display:none;" onended="resetPlayer()"></audio>
+
+      <!-- Progress bar -->
+      <div id="progressBar" onclick="seekAudio(event)" style="height: 4px; background: var(--swift-border); border-radius: 2px; margin-bottom: 0.9rem; cursor: pointer; position: relative;">
+        <div id="progressFill" style="height: 100%; width: 0%; background: var(--swift-orange); border-radius: 2px; transition: width 0.1s linear; pointer-events: none;"></div>
+      </div>
+
+      <!-- Controls -->
+      <div style="display: flex; align-items: center; gap: 12px;">
+        <button id="playBtn" onclick="togglePlay()" style="width: 40px; height: 40px; border-radius: 50%; background: var(--swift-orange); border: none; cursor: pointer; font-size: 1rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: opacity 0.2s;" onmouseover="this.style.opacity='.8'" onmouseout="this.style.opacity='1'">▶</button>
+        <span id="timeDisplay" style="font-family: 'Fira Code', monospace; font-size: 0.78rem; color: var(--text-secondary); min-width: 90px;">0:00 / 0:00</span>
+        <div style="display: flex; align-items: center; gap: 6px; margin-left: auto;">
+          <span style="font-size: 0.8rem;">🔈</span>
+          <input type="range" min="0" max="1" step="0.05" value="1" oninput="setVolume(this.value)" style="width: 70px; accent-color: var(--swift-orange); cursor: pointer;">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESOURCES -->
+  <div class="section-header" id="resources">
+    <div class="section-number" style="background: var(--swift-blue);">2</div>
+    <h2 data-es="Recursos Recomendados" data-en="Recommended Resources">Recursos Recomendados</h2>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1rem; margin-bottom: 2rem;">
+    <a href="https://developer.apple.com/documentation/" target="_blank" style="text-decoration:none;">
+      <div class="topic-card" style="margin: 0; padding: 1.2rem 1.4rem;">
+        <div style="font-size: 1.4rem; margin-bottom: 0.5rem;">🍎</div>
+        <div style="font-weight: 600; margin-bottom: 0.3rem;">Apple Developer Docs</div>
+        <div style="font-size: 0.82rem; color: var(--text-secondary);">developer.apple.com</div>
+      </div>
+    </a>
+    <a href="https://www.hackingwithswift.com" target="_blank" style="text-decoration:none;">
+      <div class="topic-card" style="margin: 0; padding: 1.2rem 1.4rem;">
+        <div style="font-size: 1.4rem; margin-bottom: 0.5rem;">🔨</div>
+        <div style="font-weight: 600; margin-bottom: 0.3rem;">Hacking with Swift</div>
+        <div style="font-size: 0.82rem; color: var(--text-secondary);">hackingwithswift.com</div>
+      </div>
+    </a>
+    <a href="https://swift.org/documentation/" target="_blank" style="text-decoration:none;">
+      <div class="topic-card" style="margin: 0; padding: 1.2rem 1.4rem;">
+        <div style="font-size: 1.4rem; margin-bottom: 0.5rem;">📖</div>
+        <div style="font-weight: 600; margin-bottom: 0.3rem;">The Swift Programming Language</div>
+        <div style="font-size: 0.82rem; color: var(--text-secondary);">swift.org</div>
+      </div>
+    </a>
+  </div>
+
+</main>
+
+<footer>
+  <p>Swift iOS Guide · <span data-es="Proyecto Final · Curso de Desarrollo iOS" data-en="Final Project · iOS Development Course">Proyecto Final · Curso de Desarrollo iOS</span></p>
+  <p style="margin-top: 0.4rem;"><a href="https://developer.apple.com">Apple Developer</a> · <a href="https://hackingwithswift.com">Hacking with Swift</a></p>
+</footer>
+
+<script>
+  // ── TOGGLE CARDS ──
+  function toggle(header) {
+    const card = header.closest('.topic-card');
+    card.classList.toggle('open');
+  }
+
+  // ── LANGUAGE ──
+  let currentLang = 'es';
+
+  function setLang(lang) {
+    currentLang = lang;
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.textContent === lang.toUpperCase());
+    });
+
+    document.querySelectorAll('[data-es]').forEach(el => {
+      const text = el.getAttribute('data-' + lang);
+      if (text) el.innerHTML = text;
+    });
+
+    document.documentElement.lang = lang;
+  }
+
+  // ── AUDIO PLAYER ──
+  const audio = document.getElementById('audioPlayer');
+  const playBtn = document.getElementById('playBtn');
+  const progressFill = document.getElementById('progressFill');
+  const timeDisplay = document.getElementById('timeDisplay');
+
+  function fmt(s) {
+    const m = Math.floor(s / 60);
+    return m + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+  }
+
+  function togglePlay() {
+    if (audio.paused) {
+      audio.play();
+      playBtn.textContent = '⏸';
+    } else {
+      audio.pause();
+      playBtn.textContent = '▶';
+    }
+  }
+
+  function resetPlayer() {
+    playBtn.textContent = '▶';
+    progressFill.style.width = '0%';
+  }
+
+  function setVolume(v) { audio.volume = v; }
+
+  function seekAudio(e) {
+    if (!audio.duration) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    audio.currentTime = ((e.clientX - rect.left) / rect.width) * audio.duration;
+  }
+
+  audio.addEventListener('timeupdate', () => {
+    if (!audio.duration) return;
+    progressFill.style.width = (audio.currentTime / audio.duration * 100) + '%';
+    timeDisplay.textContent = fmt(audio.currentTime) + ' / ' + fmt(audio.duration);
+  });
+
+  // Open first card by default
+  document.querySelector('.topic-card').classList.add('open');
+</script>
+</body>
+</html>
